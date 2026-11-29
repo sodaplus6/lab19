@@ -1,0 +1,7 @@
+{
+	"InstallScripts" : 
+	[
+		"/home/andrey/labs/lab5/build/cmake_install.cmake"
+	],
+	"Parallel" : false
+}
