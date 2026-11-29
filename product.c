@@ -3,64 +3,90 @@
 #include <string.h>
 #include "product.h"
 
-void init_db(Database *db) {
-    db->data = NULL;
-    db->size = 0;
+void free_list(Node **head) {
+    Node *curr = *head;
+    while (curr != NULL) {
+        Node *temp = curr;
+        curr = curr->next;
+        free(temp);
+    }
+    *head = NULL;
 }
 
-void free_db(Database *db) {
-    free(db->data);
-    db->data = NULL;
-    db->size = 0;
-}
 
-void load_db(Database *db) {
+
+
+
+void load_db(Node **head) {
     FILE *f = fopen("bakery.db", "r");
     if (f == NULL) return;
 
+    free_list(head);
+
     Product p;
     while (fscanf(f, "%49s %f %d %d %29s", p.name, &p.price, &p.quantity, &p.shelf_life, p.brand) == 5) {
-        db->data = realloc(db->data, (db->size + 1) * sizeof(Product));
-        db->data[db->size] = p;
-        db->size++;
+        Node *node = (Node*)malloc(sizeof(Node));
+        node->data = p;
+        node->next = NULL;
+
+        if (*head == NULL) {
+            *head = node;
+        } else {
+            Node *curr = *head;
+            while (curr->next != NULL) curr = curr->next;
+            curr->next = node;
+        }
     }
     fclose(f);
 }
 
-void save_db(Database *db) {
+void save_db(Node *head) {
     FILE *f = fopen("bakery.db", "w");
     if (f == NULL) return;
 
-    for (int i = 0; i < db->size; i++) {
+    Node *curr = head;
+    while (curr != NULL) {
         fprintf(f, "%s %.2f %d %d %s\n",
-                db->data[i].name,
-                db->data[i].price,
-                db->data[i].quantity,
-                db->data[i].shelf_life,
-                db->data[i].brand);
+                curr->data.name,
+                curr->data.price,
+                curr->data.quantity,
+                curr->data.shelf_life,
+                curr->data.brand);
+	curr = curr->next;
     }
     fclose(f);
 }
 
-void print_all(Database *db) {
-    if (db->size == 0) {
+
+
+
+
+void print_all(Node *head) {
+    if (head == NULL) {
         printf("База пуста\n");
         return;
     }
-    printf("\nСписок товаров пекарни:\n");
-    printf("%-3s %-15s %-8s %-6s %-6s %-15s\n", "№", "Название", "Цена", "Кол-во", "Срок", "Марка");
-    for (int i = 0; i < db->size; i++) {
-        printf("%-3d %-15s %-8.2f %-6d %-6d %-15s\n",
-               i+1,
-               db->data[i].name,
-               db->data[i].price,
-               db->data[i].quantity,
-               db->data[i].shelf_life,
-               db->data[i].brand);
+    printf("\n========== Список товаров пекарни ==========\n");
+    printf("%-4s %-12s %-8s %-6s %-5s %-15s\n", "№", "Название", "Цена", "Кол-во", "Срок", "Марка");
+    printf("--------------------------------------------\n");
+
+    int i = 1;
+    Node *curr = head;
+    while (curr != NULL) {
+        printf("%-4d %-12s %-8.2f %-6d %-5d %-15s\n",
+               i,
+               curr->data.name,
+               curr->data.price,
+               curr->data.quantity,
+               curr->data.shelf_life,
+               curr->data.brand);
+        curr = curr->next;
+        i++;
     }
+    printf("============================================\n");
 }
 
-void add_product(Database *db) {
+void add_product(Node **head) {
     Product p;
     printf("Название: ");
     scanf("%49s", p.name);
@@ -73,61 +99,101 @@ void add_product(Database *db) {
     printf("Марка: ");
     scanf("%29s", p.brand);
 
-    db->data = realloc(db->data, (db->size + 1) * sizeof(Product));
-    db->data[db->size] = p;
-    db->size++;
+    Node *node = (Node*)malloc(sizeof(Node));
+    node->data = p;
+    node->next = NULL;
+
+    if (*head == NULL) {
+        *head = node;
+    } else {
+	Node *curr = *head;
+	while (curr->next != NULL) curr = curr->next;
+	curr->next = node;
+    }
     printf("Товар добавлен\n");
 }
 
-void delete_product(Database *db) {
-    if (db->size == 0) {
+
+
+
+void delete_product(Node **head) {
+    if (*head == NULL) {
         printf("База пуста\n");
         return;
     }
-    print_all(db);
+    print_all(*head);
     int n;
     printf("Номер для удаления: ");
     scanf("%d", &n);
-    if (n < 1 || n > db->size) {
+
+    if (n < 1) {
         printf("Неверный номер\n");
         return;
     }
-    for (int i = n-1; i < db->size-1; i++) {
-        db->data[i] = db->data[i+1];
+
+    Node *curr = *head;
+    Node *prev = NULL;
+    int i = 1;
+
+    while (curr != NULL && i < n) {
+        prev = curr;
+        curr = curr->next;
+        i++;
     }
-    db->size--;
-    db->data = realloc(db->data, db->size * sizeof(Product));
+
+    if (curr == NULL) {
+        printf("Неверный номер\n");
+        return;
+    }
+
+    if (prev == NULL) {
+        *head = curr->next;
+    } else {
+        prev->next = curr->next;
+    }
+    free(curr);
     printf("Удалено\n");
 }
 
-void edit_product(Database *db) {
-    if (db->size == 0) {
+void edit_product(Node *head) {
+    if (head == NULL) {
         printf("База пуста\n");
         return;
     }
-    print_all(db);
+    print_all(head);
     int n;
     printf("Номер для изменения: ");
     scanf("%d", &n);
-    if (n < 1 || n > db->size) {
+
+    Node *curr = head;
+    int i = 1;
+    while (curr != NULL && i < n) {
+        curr = curr->next;
+        i++;
+    }
+
+    if (curr == NULL) {
         printf("Неверный номер\n");
         return;
     }
+
     printf("Новое название: ");
-    scanf("%49s", db->data[n-1].name);
+    scanf("%49s", curr->data.name);
     printf("Новая цена: ");
-    scanf("%f", &db->data[n-1].price);
+    scanf("%f", &curr->data.price);
     printf("Новое количество: ");
-    scanf("%d", &db->data[n-1].quantity);
+    scanf("%d", &curr->data.quantity);
     printf("Новый срок годности: ");
-    scanf("%d", &db->data[n-1].shelf_life);
+    scanf("%d", &curr->data.shelf_life);
     printf("Новая марка: ");
-    scanf("%29s", db->data[n-1].brand);
+    scanf("%29s", curr->data.brand);
     printf("Изменено\n");
 }
 
-void search_products(Database *db) {
-    if (db->size == 0) {
+
+
+void search_products(Node *head) {
+    if (head == NULL) {
         printf("База пуста\n");
         return;
     }
@@ -140,19 +206,21 @@ void search_products(Database *db) {
 
     printf("\nНайдено:\n");
     int found = 0;
-    for (int i = 0; i < db->size; i++) {
-        if (strstr(db->data[i].name, name) && db->data[i].price <= max_price) {
+    Node *curr = head;
+    while (curr != NULL) {
+        if (strstr(curr->data.name, name) && curr->data.price <= max_price) {
             printf("%s | %.2f | %d | %d дн. | %s\n",
-                   db->data[i].name, db->data[i].price,
-                   db->data[i].quantity, db->data[i].shelf_life,
-                   db->data[i].brand);
+                   curr->data.name, curr->data.price,
+                   curr->data.quantity, curr->data.shelf_life,
+                   curr->data.brand);
             found = 1;
         }
+        curr = curr->next;
     }
     if (!found) printf("Ничего не найдено\n");
 }
 
-void add_default_products(Database *db) {
+void add_default_products(Node **head) {
     Product list[10] = {
         {"Хлеб", 45.0, 30, 3, "Бородинский"},
         {"Батон", 40.0, 25, 4, "Нарезной"},
@@ -167,8 +235,16 @@ void add_default_products(Database *db) {
     };
 
     for (int i = 0; i < 10; i++) {
-        db->data = realloc(db->data, (db->size + 1) * sizeof(Product));
-        db->data[db->size] = list[i];
-        db->size++;
+        Node *node = (Node*)malloc(sizeof(Node));
+        node->data = list[i];
+        node->next = NULL;
+
+        if (*head == NULL) {
+            *head = node;
+        } else {
+            Node *curr = *head;
+            while (curr->next != NULL) curr = curr->next;
+            curr->next = node;
+        }
     }
 }

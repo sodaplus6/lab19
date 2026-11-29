@@ -2,12 +2,11 @@
 #include "product.h"
 
 int main() {
-    Database db;
-    init_db(&db);
-    load_db(&db);
+    Node *head = NULL;
+    load_db(&head);
 
-    if (db.size == 0) {
-        add_default_products(&db);
+    if (head == NULL) {
+        add_default_products(&head);
         printf("Загружено 10 товаров по умолчанию\n");
     }
 
@@ -22,19 +21,19 @@ int main() {
         printf("Выбор: ");
         scanf("%d", &choice);
 
-        if (choice == 1) print_all(&db);
-        else if (choice == 2) add_product(&db);
-        else if (choice == 3) delete_product(&db);
-        else if (choice == 4) edit_product(&db);
-        else if (choice == 5) search_products(&db);
+        if (choice == 1) print_all(head);
+        else if (choice == 2) add_product(&head);
+        else if (choice == 3) delete_product(&head);
+        else if (choice == 4) edit_product(head);
+        else if (choice == 5) search_products(head);
         else if (choice == 0) {
-            save_db(&db);
+            save_db(head);
             printf("Сохранено\n");
         }
         else printf("Неверный выбор\n");
 
     } while (choice != 0);
 
-    free_db(&db);
+    free_list(&head);
     return 0;
 }

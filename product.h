@@ -9,20 +9,19 @@ typedef struct {
     char brand[30];
 } Product;
 
-typedef struct {
-    Product *data;
-    int size;
-} Database;
+typedef struct Node {
+    Product data;
+    struct Node *next;
+} Node;
 
-void init_db(Database *db);
-void free_db(Database *db);
-void load_db(Database *db);
-void save_db(Database *db);
-void print_all(Database *db);
-void add_product(Database *db);
-void delete_product(Database *db);
-void edit_product(Database *db);
-void search_products(Database *db);
-void add_default_products(Database *db);
+void free_list(Node **head);
+void load_db(Node **head);
+void save_db(Node *head);
+void print_all(Node *head);
+void add_product(Node **head);
+void delete_product(Node **head);
+void edit_product(Node *head);
+void search_products(Node *head);
+void add_default_products(Node **head);
 
 #endif
