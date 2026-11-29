@@ -1,3 +1,0 @@
-/home/andrey/labs/lab5/build/CMakeFiles/lab5.dir
-/home/andrey/labs/lab5/build/CMakeFiles/edit_cache.dir
-/home/andrey/labs/lab5/build/CMakeFiles/rebuild_cache.dir
