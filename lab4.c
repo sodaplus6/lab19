@@ -6,7 +6,7 @@ int* make_arr(int n) {
     int *a = (int*)malloc(n * sizeof(int));
     if (a == NULL) {
         printf("Error\n");
-        exit(1);
+        exit(1);   //аварийное завершение программы, еси памяти нет
     }
     return a;
 }
